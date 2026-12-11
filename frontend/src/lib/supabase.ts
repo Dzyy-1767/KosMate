@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, processLock } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
@@ -15,12 +15,14 @@ if (!supabaseUrl || !supabaseAnonKey) {
 const ExpoStorage = {
   getItem: async (key: string) => {
     if (Platform.OS === 'web') {
+      if (typeof window === 'undefined') return null;
       return AsyncStorage.getItem(key);
     }
     return SecureStore.getItemAsync(key);
   },
   setItem: async (key: string, value: string) => {
     if (Platform.OS === 'web') {
+      if (typeof window === 'undefined') return;
       await AsyncStorage.setItem(key, value);
       return;
     }
@@ -28,6 +30,7 @@ const ExpoStorage = {
   },
   removeItem: async (key: string) => {
     if (Platform.OS === 'web') {
+      if (typeof window === 'undefined') return;
       await AsyncStorage.removeItem(key);
       return;
     }
@@ -44,7 +47,6 @@ export const supabase = createClient(
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
-      lock: processLock,
     },
   },
 );

@@ -7,6 +7,7 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { GlobalToast } from '@/components/GlobalToast';
 import { QuickActionModal } from '@/components/QuickActionModal';
 import { KosMateProvider, useKosMate } from '@/context/KosMateContext';
+import { useShakeToAddExpense } from '@/hooks/use-shake-expense';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -15,6 +16,9 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const { isLoggedIn } = useKosMate();
   const router = useRouter();
   const segments = useSegments();
+
+  // Aktifkan deteksi goyangan HP (expo-sensors) untuk membuka form pengeluaran cepat.
+  useShakeToAddExpense();
 
   useEffect(() => {
     if (isLoggedIn === null) return; // still loading from storage
@@ -88,6 +92,14 @@ export default function RootLayout() {
               options={{
                 headerShown: false,
                 presentation: 'modal',
+              }}
+            />
+            <Stack.Screen
+              name="expenses/camera"
+              options={{
+                headerShown: false,
+                presentation: 'fullScreenModal',
+                animation: 'slide_from_bottom',
               }}
             />
             <Stack.Screen
