@@ -17,6 +17,7 @@ import { DatePickerField } from './DatePickerField';
 import { useKosMate } from '../context/KosMateContext';
 import type { TransactionType } from '../types/expense';
 import { getLocalDateString, isValidDateString } from '../utils/date';
+import { haptic } from '../utils/haptics';
 
 const EXPENSE_CATEGORIES = [
   'Makanan',
@@ -60,18 +61,22 @@ export function QuickActionModal() {
   const handleSubmit = async () => {
     const numAmount = parseFloat(amount.replace(/[^0-9]/g, ''));
     if (isNaN(numAmount) || numAmount <= 0) {
+      haptic.error();
       setError('Masukkan nominal yang valid.');
       return;
     }
     if (!isValidDateString(date.trim())) {
+      haptic.error();
       setError('Tanggal tidak valid. Gunakan format YYYY-MM-DD.');
       return;
     }
     if (type === 'expense' && !category) {
+      haptic.error();
       setError('Pilih kategori pengeluaran.');
       return;
     }
     if (type === 'expense' && !note.trim()) {
+      haptic.error();
       setError('Catatan pengeluaran wajib diisi.');
       return;
     }
@@ -84,6 +89,7 @@ export function QuickActionModal() {
       category: category || (type === 'income' ? 'Keluarga' : 'Lainnya'),
     });
 
+    haptic.success();
     handleClose();
   };
 

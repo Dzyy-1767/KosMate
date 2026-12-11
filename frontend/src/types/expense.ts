@@ -13,6 +13,19 @@ export type ExpenseCategory =
   | 'Freelance'
   | 'Gaji';
 
+// Lampiran struk/bukti transaksi.
+// Sumbernya bisa dari kamera (expo-camera) atau file di perangkat (expo-document-picker).
+export type ReceiptSource = 'camera' | 'document';
+
+export type ReceiptAttachment = {
+  uri: string;
+  name: string;
+  mimeType?: string;
+  size?: number; // bytes
+  source: ReceiptSource;
+  attachedAt: string;
+};
+
 export type Transaction = {
   id: string;
   type: TransactionType;
@@ -23,6 +36,7 @@ export type Transaction = {
   category: string;
   createdAt: string;
   updatedAt?: string;
+  receipt?: ReceiptAttachment;
 };
 
 // Alias for compatibility

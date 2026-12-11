@@ -68,12 +68,11 @@ export default function MarketScreen() {
    * Custom function fetchLiveExchangeRates() mengembalikan Promise nyata dengan proteksi timeout (resolve/reject).
    */
   const loadData = useCallback(() => {
-    setErrorMessage(null);
-
     fetchLiveExchangeRates()
       .then((rates) => {
         setExchangeRates(rates);
         setIsOffline(false);
+        setErrorMessage(null);
       })
       .catch((error: unknown) => {
         setErrorMessage(isApiError(error) ? error.message : 'Gagal memuat kurs mata uang.');
@@ -90,6 +89,7 @@ export default function MarketScreen() {
   }, [loadData]);
 
   const handleRefresh = () => {
+    setErrorMessage(null);
     setRefreshing(true);
     loadData();
   };

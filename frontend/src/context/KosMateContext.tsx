@@ -3,7 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
-import type { Transaction } from '../types/expense';
+import type { ReceiptAttachment, Transaction } from '../types/expense';
 import type { ShoppingItem } from '../types/need';
 import { supabase } from '../lib/supabase';
 
@@ -35,6 +35,7 @@ export type UserProfile = {
   email: string;
   notifications: boolean;
   budgetReminder: boolean;
+  shakeToAddExpense?: boolean;
 };
 
 const DEFAULT_PROFILE: UserProfile = {
@@ -42,6 +43,7 @@ const DEFAULT_PROFILE: UserProfile = {
   email: 'naya.ardhani@email.com',
   notifications: true,
   budgetReminder: true,
+  shakeToAddExpense: true,
 };
 
 const DEFAULT_BUDGET = 4000000;
@@ -63,6 +65,7 @@ type KosMateContextType = {
   transactions: Transaction[];
   addTransaction: (data: Omit<Transaction, 'id' | 'createdAt'>) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
+  setTransactionReceipt: (id: string, receipt: ReceiptAttachment | null) => Promise<void>;
 
   // Needs / Shopping Items
   shoppingItems: ShoppingItem[];
@@ -215,6 +218,26 @@ export function KosMateProvider({ children }: { children: React.ReactNode }) {
     showToast('Transaksi berhasil dihapus');
   };
 
+  // Simpan/hapus lampiran struk pada transaksi tertentu.
+  const setTransactionReceipt = async (id: string, receipt: ReceiptAttachment | null) => {
+    let nextTransactions: Transaction[] = [];
+    setTransactions((prev) => {
+      nextTransactions = prev.map((t) =>
+        // receipt = undefined akan otomatis hilang saat JSON.stringify.
+        t.id === id
+          ? { ...t, receipt: receipt ?? undefined, updatedAt: new Date().toISOString() }
+          : t,
+      );
+      return nextTransactions;
+    });
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(nextTransactions));
+    } catch (err) {
+      console.error('Failed to save receipt', err);
+    }
+    showToast(receipt ? 'Struk berhasil dilampirkan' : 'Struk dihapus dari transaksi');
+  };
+
   const addShoppingItem = async (data: Omit<ShoppingItem, 'id' | 'purchased' | 'createdAt'>) => {
     const newItem: ShoppingItem = {
       ...data,
@@ -339,6 +362,7 @@ export function KosMateProvider({ children }: { children: React.ReactNode }) {
         transactions,
         addTransaction,
         deleteTransaction,
+        setTransactionReceipt,
         shoppingItems,
         addShoppingItem,
         toggleShoppingItem,

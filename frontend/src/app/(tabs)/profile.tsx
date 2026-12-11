@@ -1,7 +1,9 @@
 import { Feather } from '@expo/vector-icons';
+import * as Device from 'expo-device';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
+  Platform,
   ScrollView,
   StyleSheet,
   Switch,
@@ -14,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COLORS } from '@/constants/colors';
 import { useKosMate } from '@/context/KosMateContext';
+import { haptic } from '@/utils/haptics';
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -22,6 +25,23 @@ export default function ProfileScreen() {
 
   const [editing, setEditing] = useState(false);
   const [draftName, setDraftName] = useState(profile.name);
+
+  // Informasi perangkat dari expo-device
+  const deviceModel =
+    Device.modelName ||
+    Device.deviceName ||
+    (Platform.OS === 'web' ? 'Browser Web' : 'Tidak diketahui');
+  const deviceBrand = Device.brand || Device.manufacturer || (Platform.OS === 'web' ? 'Web' : '-');
+  const deviceOs = Device.osName
+    ? `${Device.osName}${Device.osVersion ? ` ${Device.osVersion}` : ''}`
+    : Platform.OS;
+  const deviceMode =
+    Platform.OS === 'web'
+      ? 'Web'
+      : Device.isDevice
+        ? 'Perangkat Fisik'
+        : 'Emulator / Simulator';
+  const shakeEnabled = profile.shakeToAddExpense ?? true;
 
   const initials = profile.name
     .split(' ')
@@ -127,6 +147,60 @@ export default function ProfileScreen() {
               trackColor={{ true: COLORS.primary, false: '#D9D5DC' }}
               thumbColor="#FFFFFF"
             />
+          </View>
+
+          <View style={styles.divider} />
+
+          {/* Goyang HP untuk tambah pengeluaran cepat (expo-sensors) */}
+          <View style={styles.settingRow}>
+            <View style={[styles.settingIcon, { backgroundColor: '#F3F0F7' }]}>
+              <Feather name="smartphone" size={18} color={COLORS.secondary} />
+            </View>
+            <View style={styles.settingContent}>
+              <Text style={styles.settingLabel}>Goyang HP (Catat Cepat)</Text>
+              <Text style={styles.settingDesc}>Goyang ponsel untuk buka form pengeluaran</Text>
+            </View>
+            <Switch
+              value={shakeEnabled}
+              onValueChange={(val) => {
+                haptic.selection();
+                updateProfile({ shakeToAddExpense: val });
+              }}
+              trackColor={{ true: COLORS.primary, false: '#D9D5DC' }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+        </View>
+      </View>
+
+      {/* ─── Info Perangkat (expo-device) ────────────────────────── */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Info Perangkat</Text>
+        <View style={styles.settingsCard}>
+          <View style={styles.settingRow}>
+            <View style={[styles.settingIcon, { backgroundColor: '#F3F0F7' }]}>
+              <Feather name="smartphone" size={18} color={COLORS.secondary} />
+            </View>
+            <View style={styles.settingContent}>
+              <Text style={styles.settingLabel}>Model Perangkat</Text>
+              <Text style={styles.settingDesc}>
+                {deviceBrand !== '-' ? `${deviceBrand} • ${deviceModel}` : deviceModel}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.settingRow}>
+            <View style={[styles.settingIcon, { backgroundColor: '#F3F0F7' }]}>
+              <Feather name="cpu" size={18} color={COLORS.secondary} />
+            </View>
+            <View style={styles.settingContent}>
+              <Text style={styles.settingLabel}>Sistem Operasi</Text>
+              <Text style={styles.settingDesc}>
+                {deviceOs} ({deviceMode})
+              </Text>
+            </View>
           </View>
         </View>
       </View>

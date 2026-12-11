@@ -11,9 +11,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ReceiptCard } from '@/components/ReceiptCard';
 import { COLORS } from '@/constants/colors';
 import { useKosMate } from '@/context/KosMateContext';
 import { formatRupiah } from '@/utils/currency';
+import { haptic } from '@/utils/haptics';
 
 export default function ExpenseDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,6 +37,7 @@ export default function ExpenseDetailScreen() {
 
   const confirmDelete = async () => {
     if (!id) return;
+    haptic.warning();
     setShowDeleteModal(false);
     await deleteTransaction(id);
     handleBack();
@@ -180,6 +183,9 @@ export default function ExpenseDetailScreen() {
             </Text>
           </View>
         </View>
+
+        {/* Struk / Bukti Transaksi (expo-camera & expo-document-picker) */}
+        <ReceiptCard transactionId={tx.id} receipt={tx.receipt} />
 
         {/* Action Buttons */}
         <View style={styles.actionsContainer}>

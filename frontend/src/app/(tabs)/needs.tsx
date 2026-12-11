@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '@/constants/colors';
 import { useKosMate } from '@/context/KosMateContext';
 import type { ShoppingCategory, ShoppingItem, ShoppingPriority } from '@/types/need';
+import { haptic } from '@/utils/haptics';
 
 const CATEGORIES: ShoppingCategory[] = [
   'Kamar',
@@ -75,6 +76,7 @@ export default function NeedsScreen() {
 
   // Handle click on checkbox
   const handleItemPress = (item: ShoppingItem) => {
+    haptic.selection();
     if (item.purchased) {
       // Revert to unpurchased
       toggleShoppingItem(item.id);
@@ -90,24 +92,29 @@ export default function NeedsScreen() {
     if (!selectedItemForPurchase) return;
     const num = parseFloat(actualPriceInput.replace(/[^0-9]/g, ''));
     if (isNaN(num) || num <= 0) {
+      haptic.error();
       setPurchaseError('Masukkan harga aktual yang valid.');
       return;
     }
     await toggleShoppingItem(selectedItemForPurchase.id, num);
+    haptic.success();
     setSelectedItemForPurchase(null);
   };
 
   const handleCreateItem = async () => {
     if (!newName.trim()) {
+      haptic.error();
       setAddError('Nama barang wajib diisi.');
       return;
     }
     const numPrice = parseFloat(newPrice.replace(/[^0-9]/g, ''));
     if (isNaN(numPrice) || numPrice <= 0) {
+      haptic.error();
       setAddError('Masukkan estimasi harga yang valid.');
       return;
     }
     if (!newTargetDate.trim()) {
+      haptic.error();
       setAddError('Target tanggal wajib diisi.');
       return;
     }
@@ -120,6 +127,7 @@ export default function NeedsScreen() {
       targetDate: newTargetDate,
     });
 
+    haptic.success();
     // Reset & close
     setNewName('');
     setNewPrice('');
